@@ -1,24 +1,22 @@
 <template>
-  <div 
-    class="p-5 rounded-2xl border transition-colors shadow-sm"
-    :class="isDark ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'"
-  >
-    <h2 class="font-medium text-sm mb-3" :class="isDark ? 'text-gray-400' : 'text-gray-500'">Diagnóstico y Recomendaciones</h2>
-
-    <div v-if="tips.length === 0" class="flex items-center space-x-2 text-sm" :class="isDark ? 'text-emerald-400' : 'text-emerald-600'">
-      <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
-      <span>Todo marcha excelente. Tu equipo está funcionando dentro de parámetros normales.</span>
+  <div class="card p-5">
+    <div class="flex items-center gap-2.5 mb-4">
+      <span class="grid place-items-center w-8 h-8 rounded-lg bg-surface-2 text-muted"><Icon name="sparkles" :size="16" /></span>
+      <h3 class="text-[13px] font-semibold text-fg">Diagnóstico</h3>
     </div>
 
-    <ul v-else class="space-y-2">
-      <li 
-        v-for="(tip, index) in tips" 
-        :key="index" 
-        class="flex items-start space-x-2 text-sm p-2.5 rounded-lg border transition-colors"
-        :class="isDark ? 'text-amber-400 bg-amber-950/30 border-amber-800/30' : 'text-amber-700 bg-amber-50 border-amber-200'"
-      >
-        <span class="font-bold">•</span>
-        <span>{{ tip }}</span>
+    <div v-if="tips.length === 0" class="flex items-center gap-3 p-3.5 rounded-xl" style="background: color-mix(in oklab, var(--ok) 9%, transparent)">
+      <span class="grid place-items-center w-7 h-7 rounded-full shrink-0" style="background: color-mix(in oklab, var(--ok) 18%, transparent); color: var(--ok)">
+        <Icon name="check" :size="14" :stroke="2.4" />
+      </span>
+      <p class="text-[12.5px] text-fg leading-snug">Todo en orden. Tu equipo funciona dentro de parámetros normales.</p>
+    </div>
+
+    <ul v-else class="space-y-2.5">
+      <li v-for="(tip, i) in tips" :key="i" class="flex items-start gap-3 p-3 rounded-xl"
+        :style="{ background: `color-mix(in oklab, var(${tip.level === 'bad' ? '--bad' : '--warn'}) 8%, transparent)` }">
+        <span class="mt-0.5 shrink-0" :style="{ color: `var(${tip.level === 'bad' ? '--bad' : '--warn'})` }"><Icon name="alert" :size="15" /></span>
+        <p class="text-[12.5px] text-fg leading-snug">{{ tip.text }}</p>
       </li>
     </ul>
   </div>
@@ -26,35 +24,41 @@
 
 <script setup>
 import { computed } from 'vue'
+import Icon from './Icon.vue'
 
 const props = defineProps({
-  cpuUsage: [Number, String],
+  cpuUsage:   [Number, String],
   ramPercent: [Number, String],
-  disks: Array,
-  topProcess: Object,
-  isDark: { type: Boolean, default: true }
+  cpuTemp:    [Number, String],
+  disks:      { type: Array, default: () => [] },
+  topProcess: Object
 })
 
 const tips = computed(() => {
   const list = []
-  
-  if (props.cpuUsage > 80 && props.topProcess) {
-    list.push(`El procesador está sobrecargado. El proceso "${props.topProcess.name}" es el que más recursos consume (${props.topProcess.cpu}%).`)
-  } else if (props.cpuUsage > 80) {
-    list.push('El uso de procesador está muy alto. Revisa si hay procesos en segundo plano consumiendo recursos.')
-  }
+  const cpu = Number(props.cpuUsage) || 0
+  const ram = Number(props.ramPercent) || 0
+  const temp = parseFloat(props.cpuTemp)
 
-  if (props.ramPercent > 85) {
-    list.push('La memoria RAM está al límite. Considera cerrar pestañas o aplicaciones pesadas.')
-  }
-
-  if (props.disks) {
-    props.disks.forEach(d => {
-      if (d.usePercent > 85) {
-        list.push(`El disco ${d.mount} tiene más del 85% lleno. Te recomendamos liberar espacio.`)
-      }
+  if (cpu > 80) {
+    list.push({
+      level: cpu > 90 ? 'bad' : 'warn',
+      text: props.topProcess
+        ? `CPU sobrecargada. "${props.topProcess.name}" es el proceso que más consume (${props.topProcess.cpu}%).`
+        : 'El uso de procesador es muy alto. Revisa los procesos en segundo plano.'
     })
   }
+  if (ram > 85) {
+    list.push({ level: ram > 92 ? 'bad' : 'warn', text: 'La memoria RAM está al límite. Cierra pestañas o aplicaciones pesadas.' })
+  }
+  if (temp > 85) {
+    list.push({ level: 'bad', text: `Temperatura de CPU alta (${temp} °C). Verifica la ventilación del equipo.` })
+  }
+  props.disks.forEach(d => {
+    if (Number(d.usePercent) > 85) {
+      list.push({ level: Number(d.usePercent) > 92 ? 'bad' : 'warn', text: `La unidad ${d.mount} está al ${d.usePercent}%. Libera espacio con el Limpiador.` })
+    }
+  })
   return list
 })
 </script>

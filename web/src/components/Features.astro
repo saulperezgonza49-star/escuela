@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro'
+
+const features = [
+  { icon: 'dashboard', title: 'Estado general', text: 'Una puntuación de salud de 0 a 100 que resume CPU, memoria y discos, con historial de los últimos 60 segundos y un diagnóstico en lenguaje claro.' },
+  { icon: 'activity', title: 'Procesos', text: 'Descubre qué aplicación está acaparando el procesador y ciérrala con un clic. Siempre te pide confirmación antes.' },
+  { icon: 'battery', title: 'Batería y red', text: 'Nivel de carga, salud real de la celda frente a su capacidad de fábrica y tráfico de subida y bajada en vivo.' },
+  { icon: 'sparkles', title: 'Limpiador', text: 'Elimina los archivos temporales que dejan instaladores y navegadores, y te dice exactamente cuánto espacio recuperaste.' },
+  { icon: 'wrench', title: 'Herramientas', text: 'Tarjeta gráfica, placa base y BIOS de un vistazo, cambio de plan de energía y la lista de programas que arrancan con Windows.' },
+  { icon: 'layers', title: 'Servicios', text: 'Busca entre los servicios de Windows, mira cuáles están activos y detén los que no necesitas.' }
+]
+const extras = [
+  { icon: 'file', text: 'Informe de salud en PDF, explicado en lenguaje sencillo' },
+  { icon: 'zap', text: 'Alerta si la CPU supera los 85 °C' },
+  { icon: 'cpu', text: 'Modo claro, oscuro y 4 colores de acento' }
+]
+---
+<section id="funciones" class="mx-auto max-w-6xl px-4 sm:px-6 pt-32">
+  <div class="reveal max-w-2xl">
+    <p class="eyebrow">Funciones</p>
+    <h2 class="font-display mt-3 text-[34px] sm:text-[44px] font-semibold leading-tight">Todo lo que necesitas para entender tu PC</h2>
+    <p class="mt-4 text-[16.5px] text-muted leading-relaxed">Seis módulos en una sola ventana, sin menús escondidos ni configuraciones complicadas.</p>
+  </div>
+
+  <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {features.map((f, i) => (
+      <article class="reveal card group relative overflow-hidden p-6 transition-colors hover:border-line-2" style={`transition-delay:${(i % 3) * 70}ms`}>
+        <div class="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+          style="background: radial-gradient(closest-side, rgba(34,211,238,.14), transparent)"></div>
+        <span class="grid h-11 w-11 place-items-center rounded-xl border border-line-2 bg-surface-2 text-accent-soft">
+          <Icon name={f.icon} size={20} />
+        </span>
+        <h3 class="mt-5 text-[17px] font-semibold text-fg">{f.title}</h3>
+        <p class="mt-2 text-[14.5px] leading-relaxed text-muted">{f.text}</p>
+      </article>
+    ))}
+  </div>
+
+  <ul class="reveal mt-6 flex flex-wrap gap-x-8 gap-y-3 text-[14px] text-muted">
+    {extras.map(e => (
+      <li class="flex items-center gap-2.5"><span class="text-accent-soft"><Icon name={e.icon} size={16} /></span>{e.text}</li>
+    ))}
+  </ul>
+</section>

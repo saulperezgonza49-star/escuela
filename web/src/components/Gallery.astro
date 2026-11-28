@@ -1,0 +1,50 @@
+---
+import AppWindow from './AppWindow.astro'
+
+const shots = [
+  { id: 'dashboard', label: 'Estado general', alt: 'Estado general: puntuación de salud, CPU, RAM, discos y diagnóstico' },
+  { id: 'processes', label: 'Procesos', alt: 'Lista de procesos ordenados por uso de CPU con botón para finalizar' },
+  { id: 'hardware', label: 'Batería y red', alt: 'Estado de la batería con su salud y tráfico de red en vivo' },
+  { id: 'tools', label: 'Herramientas', alt: 'GPU, placa base, plan de energía y aplicaciones de inicio' },
+  { id: 'services', label: 'Servicios', alt: 'Servicios de Windows con buscador y estado' },
+  { id: 'dashboard-light', label: 'Modo claro', alt: 'Estado general en modo claro' }
+]
+---
+<section id="capturas" class="mx-auto max-w-6xl px-4 sm:px-6 pt-32">
+  <div class="reveal text-center">
+    <p class="eyebrow">Capturas</p>
+    <h2 class="font-display mt-3 text-[34px] sm:text-[44px] font-semibold leading-tight">Diseñado para leerse de un vistazo</h2>
+  </div>
+
+  <div class="reveal mt-10 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Capturas de pantalla">
+    {shots.map((s, i) => (
+      <button role="tab" data-shot={s.id} aria-selected={i === 0 ? 'true' : 'false'}
+        class="shot-tab rounded-full border border-line-2 px-4 py-2 text-[13.5px] text-muted transition-colors hover:text-fg aria-selected:border-accent aria-selected:bg-accent/10 aria-selected:text-accent-soft cursor-pointer">
+        {s.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="reveal mt-8 grid">
+    {shots.map((s, i) => (
+      <div data-panel={s.id} class="shot-panel [grid-area:1/1] transition-opacity duration-300" style={i === 0 ? '' : 'opacity:0;pointer-events:none'} aria-hidden={i === 0 ? 'false' : 'true'}>
+        <AppWindow src={`/screenshots/${s.id}.png`} alt={s.alt} />
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const tabs = document.querySelectorAll<HTMLButtonElement>('.shot-tab')
+  const panels = document.querySelectorAll<HTMLElement>('.shot-panel')
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    const id = tab.dataset.shot
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)))
+    panels.forEach(p => {
+      const on = p.dataset.panel === id
+      p.style.opacity = on ? '1' : '0'
+      p.style.pointerEvents = on ? 'auto' : 'none'
+      p.setAttribute('aria-hidden', String(!on))
+    })
+  }))
+</script>

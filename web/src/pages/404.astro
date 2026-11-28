@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro'
+import Logo from '../components/Logo.astro'
+---
+<Base title="Página no encontrada · SENTIByte">
+  <main class="grid min-h-screen place-items-center px-4 text-center">
+    <div>
+      <div class="flex justify-center"><Logo size={48} withText={false} /></div>
+      <p class="num mt-8 text-[64px] font-semibold text-accent-soft">404</p>
+      <h1 class="font-display mt-2 text-[28px] font-semibold">Esta página no existe</h1>
+      <p class="mt-3 text-muted">Puede que el enlace esté roto o que la página se haya movido.</p>
+      <a href="/" class="btn btn-primary mt-8">Volver al inicio</a>
+    </div>
+  </main>
+</Base>

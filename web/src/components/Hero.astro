@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro'
+import AppWindow from './AppWindow.astro'
+import { APP, DOWNLOAD_URL } from '../config'
+---
+<section class="relative pt-32 sm:pt-40">
+  <div class="grid-bg pointer-events-none absolute inset-0 -z-10"></div>
+  <div class="pointer-events-none absolute left-1/2 top-24 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full opacity-40 blur-3xl"
+    style="background: radial-gradient(closest-side, rgba(34,211,238,.35), transparent)"></div>
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 text-center">
+    <a href="#descargar" class="inline-flex items-center gap-2 rounded-full border border-line-2 bg-surface/70 px-3.5 py-1.5 text-[12.5px] text-muted hover:text-fg transition-colors">
+      <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok opacity-60"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-ok"></span></span>
+      Versión <span class="num text-fg">{APP.version}</span> disponible · Gratis
+    </a>
+
+    <h1 class="font-display mt-7 text-[44px] leading-[1.02] font-semibold sm:text-[68px] md:text-[80px]">
+      Tu PC, siempre<br /><span class="text-gradient">bajo control.</span>
+    </h1>
+    <p class="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-muted sm:text-[19px]">
+      SENTIByte vigila CPU, memoria, discos, batería y red en tiempo real, te avisa cuando algo va mal
+      y te da las herramientas para arreglarlo. Todo en tu equipo, sin cuentas ni telemetría.
+    </p>
+
+    <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <a href={DOWNLOAD_URL} class="btn btn-primary !px-6 !py-4 !text-[16px]">
+        <Icon name="windows" size={18} /> Descargar para Windows
+      </a>
+      <a href="#funciones" class="btn btn-ghost !px-6 !py-4 !text-[16px]">
+        Ver funciones <Icon name="arrowRight" size={16} />
+      </a>
+    </div>
+    <p class="mt-4 text-[12.5px] text-subtle">
+      Windows 10 y 11 · 64 bits · Instalador <span class="num">.exe</span> · <span class="num">{APP.installerSize}</span>
+    </p>
+  </div>
+
+  <div class="relative mt-16 sm:mt-20">
+    <!-- Línea de pulso, el mismo trazo del logo, pasando sobre la ventana de la app -->
+    <svg class="pointer-events-none absolute inset-x-0 -top-28 -z-10 h-40 w-full opacity-60" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+      <path class="pulse-line" d="M0 90 H560 L600 90 L630 40 L670 140 L700 70 L720 90 H1440" fill="none" stroke="url(#pulse-g)" stroke-width="1.5" />
+      <defs>
+        <linearGradient id="pulse-g" x1="0" x2="1">
+          <stop offset="0" stop-color="#22d3ee" stop-opacity="0" />
+          <stop offset=".45" stop-color="#22d3ee" />
+          <stop offset=".55" stop-color="#67e8f9" />
+          <stop offset="1" stop-color="#22d3ee" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <div class="relative mx-auto max-w-6xl px-4 sm:px-6" style="perspective: 2000px">
+      <div class="absolute -inset-x-10 -bottom-10 top-20 -z-10 rounded-[40px] opacity-60 blur-3xl"
+        style="background: radial-gradient(60% 50% at 50% 50%, rgba(34,211,238,.25), transparent)"></div>
+      <AppWindow src="/screenshots/dashboard.png" alt="Panel de estado general de SENTIByte con la puntuación de salud, CPU, RAM, almacenamiento y diagnóstico" eager
+        class="[transform:rotateX(8deg)] origin-top transition-transform duration-700 hover:[transform:rotateX(0deg)]" />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro'
+
+const points = [
+  { icon: 'wifiOff', title: 'Funciona sin internet', text: 'Todas las lecturas se hacen en tu equipo. SENTIByte no necesita conexión para nada.' },
+  { icon: 'lock', title: 'Sin cuentas ni telemetría', text: 'No hay registro, ni analíticas, ni datos de uso enviados a ningún servidor.' },
+  { icon: 'shield', title: 'Acciones con confirmación', text: 'Finalizar un proceso o detener un servicio siempre te pide confirmar antes de hacerlo.' }
+]
+---
+<section class="mx-auto max-w-6xl px-4 sm:px-6 pt-32">
+  <div class="reveal card relative overflow-hidden p-8 sm:p-12">
+    <div class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full opacity-50 blur-2xl"
+      style="background: radial-gradient(closest-side, rgba(52,211,153,.22), transparent)"></div>
+    <div class="relative grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
+      <div>
+        <p class="eyebrow !text-ok">Privacidad</p>
+        <h2 class="font-display mt-3 text-[32px] sm:text-[40px] font-semibold leading-tight">Tus datos se quedan en tu PC</h2>
+        <p class="mt-4 text-[16px] text-muted leading-relaxed">Un monitor del sistema ve mucho de tu equipo. Por eso SENTIByte no envía nada fuera de él.</p>
+      </div>
+      <ul class="grid gap-5 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+        {points.map(p => (
+          <li>
+            <span class="grid h-10 w-10 place-items-center rounded-xl text-ok" style="background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.25)">
+              <Icon name={p.icon} size={18} />
+            </span>
+            <h3 class="mt-4 text-[15.5px] font-semibold">{p.title}</h3>
+            <p class="mt-1.5 text-[14px] leading-relaxed text-muted">{p.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

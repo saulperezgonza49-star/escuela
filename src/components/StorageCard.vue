@@ -1,42 +1,32 @@
 <template>
-  <div 
-    class="p-5 rounded-2xl border transition-colors shadow-sm"
-    :class="isDark ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'"
-  >
-    <h2 class="font-medium text-sm mb-4" :class="isDark ? 'text-gray-400' : 'text-gray-500'">Almacenamiento (Discos)</h2>
+  <div class="card p-5">
+    <div class="flex items-center gap-2.5 mb-4">
+      <span class="grid place-items-center w-8 h-8 rounded-lg bg-surface-2 text-muted"><Icon name="disk" :size="16" /></span>
+      <h3 class="text-[13px] font-semibold text-fg">Almacenamiento</h3>
+    </div>
+
+    <div v-if="!disks.length" class="text-[12px] text-subtle py-4">Leyendo unidades…</div>
 
     <div class="space-y-4">
-      <div 
-        v-for="disk in disks" 
-        :key="disk.mount" 
-        class="p-3.5 rounded-xl border transition-colors"
-        :class="isDark ? 'bg-gray-950/60 border-gray-800' : 'bg-gray-50 border-gray-200'"
-      >
-        <div class="flex justify-between items-center text-sm mb-1.5">
-          <div class="flex items-center space-x-2">
-            <span class="font-bold font-mono" :class="isDark ? 'text-emerald-400' : 'text-emerald-600'">{{ disk.mount }}</span>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-md" :class="disk.usePercent > 85 ? 'bg-red-500/10 text-red-500 border border-red-500/20' : (isDark ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-emerald-100 text-emerald-700')">
-              {{ disk.usePercent }}%
-            </span>
-          </div>
-          <span class="text-xs font-mono" :class="isDark ? 'text-gray-400' : 'text-gray-500'">{{ disk.usedGB }} GB / {{ disk.sizeGB }} GB</span>
+      <div v-for="disk in disks" :key="disk.mount">
+        <div class="flex items-baseline justify-between mb-1.5">
+          <span class="num text-[13px] font-semibold text-fg">{{ disk.mount }}</span>
+          <span class="num text-[11.5px] text-muted">
+            {{ disk.usedGB }} / {{ disk.sizeGB }} GB
+            <span class="ml-2 font-semibold" :style="{ color: tone(disk.usePercent) }">{{ disk.usePercent }}%</span>
+          </span>
         </div>
-        
-        <div class="w-full rounded-full h-2 mt-2 overflow-hidden" :class="isDark ? 'bg-gray-800' : 'bg-gray-200'">
-          <div 
-            class="h-2 rounded-full transition-all duration-500"
-            :class="disk.usePercent > 85 ? 'bg-red-500' : (isDark ? 'bg-emerald-400' : 'bg-emerald-600')"
-            :style="{ width: disk.usePercent + '%' }"
-          ></div>
-        </div>
+        <div class="bar"><span :style="{ width: disk.usePercent + '%', background: tone(disk.usePercent) }" /></div>
+        <p class="mt-1 text-[10.5px] text-subtle num">{{ (disk.sizeGB - disk.usedGB).toFixed(1) }} GB libres</p>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-defineProps({
-  disks: { type: Array, default: () => [] },
-  isDark: { type: Boolean, default: true }
-})
+import Icon from './Icon.vue'
+
+defineProps({ disks: { type: Array, default: () => [] } })
+
+const tone = (p) => Number(p) > 90 ? 'var(--bad)' : Number(p) > 80 ? 'var(--warn)' : 'var(--accent)'
 </script>

@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro'
+
+const faqs = [
+  { q: '¿SENTIByte es gratis?', a: 'Sí. Es gratis, sin anuncios, sin versión de pago y sin necesidad de crear una cuenta.' },
+  { q: '¿Por qué Windows muestra una advertencia al instalarlo?', a: 'El instalador todavía no está firmado con un certificado de editor, así que Windows SmartScreen lo marca como «aplicación no reconocida». Pulsa «Más información» y después «Ejecutar de todas formas».' },
+  { q: '¿Necesito permisos de administrador?', a: 'No para usarlo. Con permisos de administrador además podrás ver la temperatura del procesador, detener servicios de Windows y liberar la memoria de los procesos del sistema. La app incluye un botón «Ejecutar como admin» que la reinicia con esos permisos.' },
+  { q: '¿Envía información de mi PC a algún sitio?', a: 'No. Todas las lecturas se hacen localmente y el programa no se conecta a internet. El reporte de diagnóstico solo se guarda donde tú elijas.' },
+  { q: '¿Qué borra exactamente el limpiador?', a: 'Los archivos sueltos de tu carpeta temporal de usuario (%TEMP%). No toca tus documentos, ni carpetas del sistema, ni archivos que otra aplicación tenga abiertos.' },
+  { q: '¿Cómo lo desinstalo?', a: 'Desde Configuración → Aplicaciones → Aplicaciones instaladas, busca SENTIByte y pulsa Desinstalar.' },
+  { q: '¿Funciona en macOS o Linux?', a: 'Por ahora no. SENTIByte usa herramientas propias de Windows, como PowerShell y los planes de energía.' }
+]
+---
+<section id="faq" class="mx-auto max-w-3xl px-4 sm:px-6 pt-32">
+  <div class="reveal text-center">
+    <p class="eyebrow">Preguntas frecuentes</p>
+    <h2 class="font-display mt-3 text-[34px] sm:text-[44px] font-semibold leading-tight">¿Tienes dudas?</h2>
+  </div>
+  <div class="reveal mt-10 divide-y divide-line border-y border-line">
+    {faqs.map(f => (
+      <details class="group py-1">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[16px] font-medium text-fg [&::-webkit-details-marker]:hidden">
+          {f.q}
+          <span class="shrink-0 text-subtle transition-transform duration-200 group-open:rotate-180"><Icon name="chevron" size={18} /></span>
+        </summary>
+        <p class="pb-5 pr-10 text-[14.5px] leading-relaxed text-muted">{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>

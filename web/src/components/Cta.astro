@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro'
+import Logo from './Logo.astro'
+import { APP, DOWNLOAD_URL } from '../config'
+---
+<section id="descargar" class="mx-auto max-w-6xl px-4 sm:px-6 pt-32">
+  <div class="reveal relative overflow-hidden rounded-[28px] border border-line-2 px-6 py-16 text-center sm:py-20"
+    style="background: radial-gradient(80% 120% at 50% 0%, rgba(34,211,238,.18), transparent 60%), linear-gradient(180deg, #0d131d, #080b11)">
+    <div class="grid-bg pointer-events-none absolute inset-0 opacity-60"></div>
+    <div class="relative">
+      <div class="flex justify-center"><Logo size={56} withText={false} /></div>
+      <h2 class="font-display mx-auto mt-6 max-w-2xl text-[34px] sm:text-[48px] font-semibold leading-tight">Dale a tu PC el chequeo que se merece</h2>
+      <p class="mx-auto mt-4 max-w-lg text-[16.5px] text-muted">Descarga SENTIByte gratis y descubre en segundos qué está frenando tu equipo.</p>
+      <a href={DOWNLOAD_URL} class="btn btn-primary mt-9 !px-7 !py-4 !text-[16px]">
+        <Icon name="windows" size={18} /> Descargar para Windows
+      </a>
+      <p class="mt-4 text-[12.5px] text-subtle">Versión <span class="num">{APP.version}</span> · <span class="num">{APP.installerSize}</span> · Windows 10 y 11</p>
+    </div>
+  </div>
+</section>

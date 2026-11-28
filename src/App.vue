@@ -1,390 +1,361 @@
 <template>
-  <div :class="isDark ? 'dark bg-gray-950 text-white' : 'bg-gray-100 text-gray-900'" class="min-h-screen flex font-sans transition-colors duration-300">
-    
-    <!-- Sidebar -->
-    <aside class="w-64 border-r p-5 flex flex-col justify-between" :class="isDark ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'">
-      <div>
-        <div class="mb-8">
-          <h1 class="text-xl font-black tracking-wide" :class="accentColorClass">SENTIByte</h1>
-          <p class="text-[10px]" :class="isDark ? 'text-gray-400' : 'text-gray-500'">{{ metrics.manufacturer }} {{ metrics.model }}</p>
-        </div>
-
-        <nav class="space-y-2">
-          <!-- Botón Estado General -->
-          <button 
-            @click="currentTab = 'dashboard'"
-            class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center space-x-3 cursor-pointer"
-            :class="currentTab === 'dashboard' ? activeNavClass : (isDark ? 'text-gray-400 hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-50')"
-          >
-            <svg class="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-            <span>Estado General</span>
-          </button>
-
-          <!-- Botón Procesos Activos -->
-          <button 
-            @click="currentTab = 'processes'"
-            class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center space-x-3 cursor-pointer"
-            :class="currentTab === 'processes' ? activeNavClass : (isDark ? 'text-gray-400 hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-50')"
-          >
-            <svg class="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            <span>Procesos Activos</span>
-          </button>
-
-          <!-- Botón Limpiador Temp -->
-          <button 
-            @click="currentTab = 'optimizer'"
-            class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center space-x-3 cursor-pointer"
-            :class="currentTab === 'optimizer' ? activeNavClass : (isDark ? 'text-gray-400 hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-50')"
-          >
-            <svg class="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-            <span>Limpiador Temp</span>
-          </button>
-
-          <!-- Botón Hardware y Batería -->
-          <button 
-            @click="currentTab = 'hardware'"
-            class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center space-x-3 cursor-pointer"
-            :class="currentTab === 'hardware' ? activeNavClass : (isDark ? 'text-gray-400 hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-50')"
-          >
-            <svg class="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-            <span>Hardware y Batería</span>
-          </button>
-
-          <!-- Botón Herramientas Pro -->
-          <button 
-            @click="currentTab = 'tools'; fetchAdvancedTools()"
-            class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center space-x-3 cursor-pointer"
-            :class="currentTab === 'tools' ? activeNavClass : (isDark ? 'text-gray-400 hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-50')"
-          >
-            <svg class="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            <span>Herramientas Pro</span>
-          </button>
-
-          <!-- Botón Servicios Windows -->
-          <button 
-            @click="currentTab = 'services'; fetchServices()"
-            class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center space-x-3 cursor-pointer"
-            :class="currentTab === 'services' ? activeNavClass : (isDark ? 'text-gray-400 hover:bg-gray-800' : 'text-gray-600 hover:bg-gray-50')"
-          >
-            <svg class="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-            <span>Servicios Windows</span>
-          </button>
-        </nav>
+  <div class="h-full flex bg-bg text-fg">
+    <!-- Barra lateral -->
+    <aside class="w-60 shrink-0 flex flex-col border-r border-line bg-surface/60">
+      <div class="drag h-12 flex items-center gap-2.5 px-5">
+        <Logo :size="24" />
+        <span class="text-[15px] font-semibold tracking-tight">SENTI<span class="text-accent-text">Byte</span></span>
       </div>
 
-      <!-- Footer Sidebar con Selector de Color -->
-      <div class="space-y-3 pt-4 border-t" :class="isDark ? 'border-gray-800' : 'border-gray-200'">
-        
-        <!-- Selector de Color de Acento -->
-        <div class="flex items-center justify-between px-1">
-          <span class="text-[11px] text-gray-400">Acento:</span>
-          <div class="flex space-x-1.5">
-            <button @click="accent = 'cyan'" class="w-3.5 h-3.5 rounded-full bg-cyan-400 hover:scale-110 transition-transform"></button>
-            <button @click="accent = 'emerald'" class="w-3.5 h-3.5 rounded-full bg-emerald-400 hover:scale-110 transition-transform"></button>
-            <button @click="accent = 'indigo'" class="w-3.5 h-3.5 rounded-full bg-indigo-400 hover:scale-110 transition-transform"></button>
-            <button @click="accent = 'violet'" class="w-3.5 h-3.5 rounded-full bg-violet-400 hover:scale-110 transition-transform"></button>
+      <nav class="flex-1 px-3 pt-4 space-y-0.5">
+        <p class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[.14em] text-subtle">Monitor</p>
+        <button v-for="item in nav.slice(0, 3)" :key="item.id" :data-tab="item.id" class="nav-item" :class="{ active: currentTab === item.id }" @click="openTab(item.id)">
+          <Icon :name="item.icon" :size="16" /> <span>{{ item.label }}</span>
+        </button>
+        <p class="px-3 pt-5 pb-2 text-[10px] font-semibold uppercase tracking-[.14em] text-subtle">Optimizar</p>
+        <button v-for="item in nav.slice(3)" :key="item.id" :data-tab="item.id" class="nav-item" :class="{ active: currentTab === item.id }" @click="openTab(item.id)">
+          <Icon :name="item.icon" :size="16" /> <span>{{ item.label }}</span>
+        </button>
+      </nav>
+
+      <div class="p-4 space-y-3 border-t border-line">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] text-muted">Acento</span>
+          <div class="flex gap-1.5">
+            <button v-for="a in accents" :key="a.id" :title="a.id" @click="accent = a.id"
+              class="w-4 h-4 rounded-full cursor-pointer transition-transform hover:scale-110"
+              :style="{ background: a.color, boxShadow: accent === a.id ? `0 0 0 2px var(--surface), 0 0 0 3.5px ${a.color}` : 'none' }" />
           </div>
         </div>
-
-        <button 
-          @click="isDark = !isDark" 
-          class="w-full p-2.5 rounded-xl border transition-all flex items-center justify-center space-x-2 text-xs font-semibold cursor-pointer"
-          :class="isDark ? 'bg-gray-950 border-gray-700 text-amber-400 hover:bg-gray-800' : 'bg-gray-50 border-gray-300 text-indigo-600 hover:bg-gray-100 shadow-sm'"
-        >
-          <svg v-if="isDark" class="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg v-else class="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-          <span>{{ isDark ? 'Modo Claro' : 'Modo Oscuro' }}</span>
+        <button class="btn w-full justify-center" @click="isDark = !isDark">
+          <Icon :name="isDark ? 'sun' : 'moon'" :size="14" /> {{ isDark ? 'Modo claro' : 'Modo oscuro' }}
         </button>
-
-        <div class="flex items-center justify-center space-x-2 px-3 py-1.5 rounded-full border text-center" :class="isDark ? 'bg-gray-950 border-gray-800' : 'bg-gray-50 border-gray-200 shadow-sm'">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span class="text-[11px] font-medium" :class="isDark ? 'text-gray-300' : 'text-gray-600'">Monitoreo Activo</span>
+        <div v-if="appInfo.isAdmin" class="flex items-center gap-2 px-2.5 py-2 rounded-lg text-[11.5px] font-semibold"
+          style="color: var(--ok); background: color-mix(in oklab, var(--ok) 10%, transparent)">
+          <Icon name="shield" :size="14" /> Modo administrador
+        </div>
+        <button v-else-if="appInfo.isAdmin === false" class="btn w-full justify-center" @click="requestAdmin()"
+          title="Necesario para ver la temperatura, detener servicios y liberar más memoria">
+          <Icon name="shield" :size="14" /> Ejecutar como admin
+        </button>
+        <div class="flex items-center gap-2 px-1 text-[11px] text-muted min-w-0">
+          <span class="relative flex w-2 h-2 shrink-0">
+            <span class="absolute inline-flex h-full w-full rounded-full opacity-60 animate-ping" style="background: var(--ok)" />
+            <span class="relative inline-flex w-2 h-2 rounded-full" style="background: var(--ok)" />
+          </span>
+          <span class="truncate" :title="deviceName">{{ deviceName }}</span>
         </div>
       </div>
     </aside>
 
-    <!-- Main Content -->
-    <main class="flex-1 p-8 overflow-y-auto">
-      
-      <!-- Alerta Crítica de Temperatura (> 85°C) -->
-      <div v-if="parseFloat(metrics.cpuTemp) > 85" class="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center justify-between animate-pulse">
-        <div class="flex items-center space-x-3">
-          <svg class="w-5 h-5 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-          <span class="text-xs font-bold">¡ALERTA DE TEMPERATURA CRÍTICA! La CPU ha superado los 85°C ({{ metrics.cpuTemp }}°C). Verifique ventilación.</span>
-        </div>
-      </div>
+    <!-- Contenido -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="drag h-12 shrink-0 flex items-center gap-3 pl-8 pr-40 border-b border-line">
+        <h1 class="text-[13px] font-semibold">{{ currentNav.label }}</h1>
+        <span class="text-[12px] text-subtle truncate">{{ currentNav.desc }}</span>
+      </header>
 
-      <!-- PESTAÑA 1: DASHBOARD -->
-      <div v-if="currentTab === 'dashboard'" class="space-y-6">
-        
-        <div class="flex items-center justify-end space-x-3 mb-2">
-          <button 
-            @click="handleFlushRam"
-            :disabled="flushing"
-            class="px-4 py-2 rounded-xl border text-xs font-semibold transition-all flex items-center space-x-2 cursor-pointer shadow-sm disabled:opacity-50"
-            :class="isDark ? 'bg-gray-900 border-gray-800 text-indigo-400 hover:bg-gray-800' : 'bg-white border-gray-200 text-indigo-600 hover:bg-gray-50'"
-          >
-            <svg class="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            <span>{{ flushing ? 'Optimizando RAM...' : 'Liberar RAM' }}</span>
-          </button>
-
-          <button 
-            @click="handleExportReport"
-            :disabled="exporting"
-            class="px-4 py-2 rounded-xl border text-xs font-semibold transition-all flex items-center space-x-2 cursor-pointer shadow-sm disabled:opacity-50"
-            :class="isDark ? 'bg-gray-900 border-gray-800 text-cyan-400 hover:bg-gray-800' : 'bg-white border-gray-200 text-cyan-600 hover:bg-gray-50'"
-          >
-            <svg class="w-4 h-4 stroke-current fill-none stroke-2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-            <span>{{ exporting ? 'Generando...' : 'Exportar Reporte' }}</span>
-          </button>
+      <main class="flex-1 overflow-y-auto px-8 py-6">
+        <div v-if="parseFloat(metrics.cpuTemp) > 85" class="mb-5 card p-4 flex items-center gap-3" style="border-color: color-mix(in oklab, var(--bad) 40%, var(--line))">
+          <span style="color: var(--bad)"><Icon name="thermo" :size="18" /></span>
+          <p class="text-[12.5px]"><strong style="color: var(--bad)">Temperatura crítica:</strong> la CPU supera los 85 °C (<span class="num">{{ metrics.cpuTemp }} °C</span>). Verifica la ventilación.</p>
         </div>
 
-        <section class="p-6 rounded-2xl border flex items-center justify-between shadow-sm transition-colors" :class="isDark ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'">
-          <div>
-            <h2 class="text-xl font-bold mb-1" :class="isDark ? 'text-white' : 'text-gray-900'">
-              {{ metrics.healthScore >= 80 ? 'Tu PC está saludable' : 'Tu PC requiere atención' }}
-            </h2>
-            <p class="text-xs" :class="isDark ? 'text-gray-400' : 'text-gray-500'">
-              {{ metrics.healthScore >= 80 ? 'Todos los sistemas están dentro de parámetros normales' : 'Se detectó alto consumo o espacio limitado en algunos componentes' }}
-            </p>
-          </div>
-          <div class="flex items-center space-x-3">
-            <div class="relative flex items-center justify-center w-20 h-20 rounded-full border-4 font-black text-2xl"
-              :class="metrics.healthScore >= 80 ? (isDark ? 'border-emerald-400 text-emerald-400' : 'border-emerald-500 text-emerald-600') : 'border-amber-400 text-amber-500'">
-              {{ metrics.healthScore }}
-            </div>
-          </div>
-        </section>
+        <Transition name="view" mode="out-in">
+          <Dashboard v-if="currentTab === 'dashboard'" :metrics="metrics" :cpu-history="cpuHistory" :ram-history="ramHistory"
+            :flushing="flushing" :exporting="exporting" @flush-ram="handleFlushRam" @export-report="handleExportReport"
+            @request-admin="requestAdmin('Windows solo permite leer la temperatura con permisos de administrador.')" />
+          <Processes v-else-if="currentTab === 'processes'" :processes-list="metrics.processesList" @kill-process="killProcess" />
+          <Hardware v-else-if="currentTab === 'hardware'" :battery="advancedHardware.battery" :network="advancedHardware.network"
+            :rx-history="rxHistory" :tx-history="txHistory" />
+          <Optimizer v-else-if="currentTab === 'optimizer'" :cleaning="cleaning" :clean-result="cleanResult" @run-cleaner="runCleaner" />
+          <Tools v-else-if="currentTab === 'tools'" :hardware-specs="hardwareSpecs" :startup-apps="startupApps"
+            :loading-startup="loadingStartup" :changing-plan="changingPlan" :power-plan="powerPlan" @set-power-plan="changePowerPlan" />
+          <Services v-else-if="currentTab === 'services'" :windows-services="windowsServices" :loading="loadingServices"
+            :is-admin="appInfo.isAdmin" @stop-service="stopService" @refresh="fetchServices"
+            @request-admin="requestAdmin('Detener servicios de Windows requiere permisos de administrador.')" />
+        </Transition>
+      </main>
+    </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <CpuCard :usage="metrics.cpuUsage" :temp="metrics.cpuTemp" :isDark="isDark" />
-          <RamCard :percent="metrics.ramPercent" :used="metrics.ramUsed" :total="metrics.ramTotal" :isDark="isDark" />
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <StorageCard :disks="metrics.disks" :isDark="isDark" />
-          <Recommendations :cpuUsage="metrics.cpuUsage" :ramPercent="metrics.ramPercent" :disks="metrics.disks" :topProcess="metrics.topProcess" :isDark="isDark" />
-        </div>
-      </div>
-
-      <!-- PESTAÑA 2: PROCESOS ACTIVOS -->
-      <div v-if="currentTab === 'processes'" class="space-y-6">
-        <div class="p-6 rounded-2xl border shadow-sm" :class="isDark ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'">
-          <div class="flex justify-between items-center mb-4">
-            <div>
-              <h2 class="text-lg font-bold">Administrador de Procesos</h2>
-              <p class="text-xs text-gray-400">Cierra aplicaciones colgadas para liberar CPU y memoria RAM inmediatamente.</p>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="border-b" :class="isDark ? 'border-gray-800 text-gray-400' : 'border-gray-200 text-gray-500'">
-                <tr>
-                  <th class="py-3 px-4">PID</th>
-                  <th class="py-3 px-4">Nombre del Proceso</th>
-                  <th class="py-3 px-4">Uso CPU</th>
-                  <th class="py-3 px-4 text-right">Acción</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y" :class="isDark ? 'divide-gray-800/50' : 'divide-gray-100'">
-                <tr v-for="proc in metrics.processesList" :key="proc.pid" class="hover:bg-gray-50/50 transition-colors">
-                  <td class="py-3 px-4 font-mono text-gray-500">{{ proc.pid }}</td>
-                  <td class="py-3 px-4 font-mono font-semibold" :class="isDark ? 'text-cyan-400' : 'text-cyan-600'">{{ proc.name }}</td>
-                  <td class="py-3 px-4 font-bold">{{ proc.cpu }}%</td>
-                  <td class="py-3 px-4 text-right">
-                    <button @click="killProcess(proc.pid)" class="px-3 py-1 rounded-lg bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500 hover:text-white transition-all text-[11px] font-medium cursor-pointer">Finalizar Tarea</button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- PESTAÑA 3: OPTIMIZADOR -->
-      <div v-if="currentTab === 'optimizer'" class="space-y-6">
-        <div class="p-6 rounded-2xl border shadow-sm text-center py-12" :class="isDark ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'">
-          <div class="max-w-md mx-auto space-y-4">
-            <h2 class="text-xl font-bold">Limpiador de Archivos Temporales</h2>
-            <p class="text-xs text-gray-400">Elimina el caché y los archivos temporales (%TEMP%) acumulados para liberar espacio.</p>
-            <button @click="runCleaner" :disabled="cleaning" class="px-6 py-3 rounded-xl bg-cyan-500 text-gray-950 font-bold text-xs hover:bg-cyan-400 transition-all cursor-pointer shadow-lg">
-              {{ cleaning ? 'Limpiando...' : 'Escanear y Limpiar Basura' }}
-            </button>
-            <div v-if="cleanResult" class="mt-4 p-4 rounded-xl border text-xs font-medium flex items-center space-x-2 justify-center">
-              <span>Se liberaron <strong>{{ cleanResult.freedMB }} MB</strong> eliminando {{ cleanResult.deletedFilesCount }} archivos.</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- PESTAÑA 4: HARDWARE Y BATERÍA -->
-      <div v-if="currentTab === 'hardware'" class="space-y-6">
-        <div class="mb-4">
-          <h2 class="text-lg font-bold">Diagnóstico de Hardware y Red</h2>
-        </div>
-        <BatteryNetCard :battery="advancedHardware.battery" :network="advancedHardware.network" :isDark="isDark" />
-      </div>
-
-      <!-- PESTAÑA 5: HERRAMIENTAS PRO -->
-      <div v-if="currentTab === 'tools'" class="space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="p-5 rounded-2xl border shadow-sm" :class="isDark ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'">
-            <h3 class="font-medium text-sm mb-3">Tarjeta Gráfica (GPU)</h3>
-            <p class="text-base font-bold">{{ hardwareSpecs.gpu }}</p>
-            <p class="text-xs text-gray-400 mt-1">VRAM: {{ hardwareSpecs.vram }}</p>
-          </div>
-          <div class="p-5 rounded-2xl border shadow-sm" :class="isDark ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'">
-            <h3 class="font-medium text-sm mb-3">Placa Base y BIOS</h3>
-            <p class="text-base font-bold">{{ hardwareSpecs.motherboard }}</p>
-            <p class="text-xs text-gray-400 mt-1">BIOS: {{ hardwareSpecs.biosVersion }}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- PESTAÑA 6: SERVICIOS WINDOWS -->
-      <div v-if="currentTab === 'services'" class="space-y-6">
-        <div class="p-6 rounded-2xl border shadow-sm" :class="isDark ? 'bg-gray-900 border-gray-800' : 'bg-white border-gray-200'">
-          <h2 class="text-lg font-bold mb-1">Administrador de Servicios de Windows</h2>
-          <p class="text-xs text-gray-400 mb-4">Detén servicios en segundo plano para optimizar el rendimiento general.</p>
-
-          <div class="overflow-x-auto max-h-96">
-            <table class="w-full text-left text-xs">
-              <thead class="border-b" :class="isDark ? 'border-gray-800 text-gray-400' : 'border-gray-200 text-gray-500'">
-                <tr>
-                  <th class="py-3 px-4">Nombre</th>
-                  <th class="py-3 px-4">Estado</th>
-                  <th class="py-3 px-4 text-right">Acción</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y" :class="isDark ? 'divide-gray-800/50' : 'divide-gray-100'">
-                <tr v-for="svc in windowsServices" :key="svc.Name" class="hover:bg-gray-50/50 transition-colors">
-                  <td class="py-3 px-4 font-mono font-semibold">{{ svc.DisplayName || svc.Name }}</td>
-                  <td class="py-3 px-4"><span :class="svc.Status === 4 ? 'text-emerald-400' : 'text-gray-400'">{{ svc.Status === 4 ? 'Ejecutándose' : 'Detenido' }}</span></td>
-                  <td class="py-3 px-4 text-right">
-                    <button @click="stopService(svc.Name)" class="px-3 py-1 rounded-lg bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500 hover:text-white transition-all text-[11px] font-medium cursor-pointer">Detener</button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-    </main>
+    <ToastHost />
+    <ConfirmDialog />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import CpuCard from './components/CpuCard.vue'
-import RamCard from './components/RamCard.vue'
-import StorageCard from './components/StorageCard.vue'
-import Recommendations from './components/Recommendations.vue'
-import BatteryNetCard from './components/BatteryNetCard.vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import Icon from './components/Icon.vue'
+import Logo from './components/Logo.vue'
+import ToastHost from './components/ToastHost.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
+import Dashboard from './views/Dashboard.vue'
+import Processes from './views/Processes.vue'
+import Hardware from './views/Hardware.vue'
+import Optimizer from './views/Optimizer.vue'
+import Tools from './views/Tools.vue'
+import Services from './views/Services.vue'
+import { toast, confirmAction } from './composables/ui.js'
 
-const isDark = ref(true)
-const accent = ref('cyan') // cyan, emerald, indigo, violet
+const api = window.api || {}
+
+// ── Navegación ───────────────────────────────────────────────────────
+const nav = [
+  { id: 'dashboard', label: 'Estado general',    icon: 'dashboard', desc: 'Resumen de salud del equipo en tiempo real' },
+  { id: 'processes', label: 'Procesos',          icon: 'activity',  desc: 'Aplicaciones que más recursos consumen' },
+  { id: 'hardware',  label: 'Batería y red',     icon: 'battery',   desc: 'Estado de la batería y tráfico de red' },
+  { id: 'optimizer', label: 'Limpiador',         icon: 'sparkles',  desc: 'Libera espacio eliminando archivos temporales' },
+  { id: 'tools',     label: 'Herramientas',      icon: 'wrench',    desc: 'Hardware, plan de energía y programas de inicio' },
+  { id: 'services',  label: 'Servicios',         icon: 'layers',    desc: 'Servicios de Windows en segundo plano' }
+]
 const currentTab = ref('dashboard')
-const cleaning = ref(false)
-const cleanResult = ref(null)
-const flushing = ref(false)
-const exporting = ref(false)
-const startupApps = ref([])
-const windowsServices = ref([])
-const hardwareSpecs = ref({ gpu: 'Cargando...', vram: '--', motherboard: 'Cargando...', biosVersion: '--' })
+const currentNav = computed(() => nav.find(n => n.id === currentTab.value))
 
-const accentColorClass = computed(() => {
-  switch (accent.value) {
-    case 'emerald': return isDark.value ? 'text-emerald-400' : 'text-emerald-600'
-    case 'indigo': return isDark.value ? 'text-indigo-400' : 'text-indigo-600'
-    case 'violet': return isDark.value ? 'text-violet-400' : 'text-violet-600'
-    default: return isDark.value ? 'text-cyan-400' : 'text-cyan-600'
-  }
+function openTab(id) {
+  currentTab.value = id
+  if (id === 'hardware') fetchAdvancedHardware()
+  if (id === 'tools') { fetchAdvancedTools(); fetchPowerPlan() }
+  if (id === 'services' && !windowsServices.value.length) fetchServices()
+}
+
+// ── Tema y acento (se recuerdan entre sesiones) ──────────────────────
+const accents = [
+  { id: 'cyan', color: '#06b6d4' }, { id: 'emerald', color: '#10b981' },
+  { id: 'indigo', color: '#6366f1' }, { id: 'violet', color: '#8b5cf6' }
+]
+const stored = (k, d) => { try { return localStorage.getItem(k) ?? d } catch { return d } }
+const isDark = ref(stored('sb-theme', 'dark') === 'dark')
+const accent = ref(stored('sb-accent', 'cyan'))
+
+watch([isDark, accent], () => {
+  const root = document.documentElement
+  root.classList.toggle('dark', isDark.value)
+  root.dataset.accent = accent.value
+  try {
+    localStorage.setItem('sb-theme', isDark.value ? 'dark' : 'light')
+    localStorage.setItem('sb-accent', accent.value)
+  } catch { /* almacenamiento no disponible */ }
+  api.setTitleBarTheme?.(isDark.value ? 'dark' : 'light')
+}, { immediate: true })
+
+// ── Métricas ─────────────────────────────────────────────────────────
+const metrics = ref({ ready: false, healthScore: 100, manufacturer: '', model: '', cpuUsage: 0, cpuTemp: '--', ramPercent: 0, ramUsed: 0, ramTotal: 0, disks: [], topProcess: null, processesList: [] })
+const advancedHardware = ref({ battery: { hasBattery: null, percent: 0, isCharging: false, health: null }, network: { rx_sec: '0.00', tx_sec: '0.00' } })
+const cpuHistory = ref([]), ramHistory = ref([]), rxHistory = ref([]), txHistory = ref([])
+const HISTORY = 30
+const push = (arr, v) => { arr.value = [...arr.value, Number(v) || 0].slice(-HISTORY) }
+
+// Evita "HP HP ProBook" cuando el modelo ya incluye el fabricante
+const deviceName = computed(() => {
+  const { manufacturer = '', model = '' } = metrics.value
+  if (!manufacturer && !model) return 'Monitoreo activo'
+  return model.toLowerCase().startsWith(manufacturer.toLowerCase()) ? model : `${manufacturer} ${model}`.trim()
 })
-
-const activeNavClass = computed(() => {
-  switch (accent.value) {
-    case 'emerald': return isDark.value ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm'
-    case 'indigo': return isDark.value ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' : 'bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-sm'
-    case 'violet': return isDark.value ? 'bg-violet-500/10 text-violet-400 border border-violet-500/20' : 'bg-violet-50 text-violet-700 border border-violet-200 shadow-sm'
-    default: return isDark.value ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20' : 'bg-cyan-50 text-cyan-700 border border-cyan-200 shadow-sm'
-  }
-})
-
-const metrics = ref({ healthScore: 100, manufacturer: '', model: '', cpuUsage: 0, cpuTemp: '--', ramPercent: 0, ramUsed: 0, ramTotal: 0, disks: [], topProcess: null, processesList: [] })
-const advancedHardware = ref({ battery: { percent: 100, isCharging: false, health: 100 }, network: { rx_sec: '0.00', tx_sec: '0.00' } })
 
 let timer = null
 let running = false
+let stopped = false
 
-const fetchMetrics = async () => {
+// Una sola cadena de sondeo: cada ejecución cancela el temporizador pendiente
+// antes de programar el siguiente, así las llamadas manuales no la duplican.
+async function fetchMetrics() {
   if (running) return
   running = true
   try {
-    if (window.api && window.api.getSystemStatus) {
-      metrics.value = await window.api.getSystemStatus()
+    if (api.getSystemStatus) {
+      metrics.value = await api.getSystemStatus()
+      push(cpuHistory, metrics.value.cpuUsage)
+      push(ramHistory, metrics.value.ramPercent)
     }
+    if (currentTab.value === 'hardware') await fetchAdvancedHardware()
+  } catch (e) {
+    console.error('Error obteniendo métricas:', e)
   } finally {
     running = false
-    timer = setTimeout(fetchMetrics, 2000)
+    if (timer) clearTimeout(timer)
+    if (!stopped) timer = setTimeout(fetchMetrics, 2000)
   }
 }
 
-const fetchServices = async () => {
-  if (window.api && window.api.getWindowsServices) {
-    windowsServices.value = await window.api.getWindowsServices()
+async function fetchAdvancedHardware() {
+  if (!api.getAdvancedHardware) return
+  try {
+    advancedHardware.value = await api.getAdvancedHardware()
+    push(rxHistory, advancedHardware.value.network.rx_bytes)
+    push(txHistory, advancedHardware.value.network.tx_bytes)
+  } catch (e) {
+    console.error('Error obteniendo hardware avanzado:', e)
   }
 }
 
-const stopService = async (name) => {
-  if (window.api && window.api.stopWindowsService) {
-    const res = await window.api.stopWindowsService(name)
-    alert(res.message)
-    fetchServices()
+// ── Herramientas ─────────────────────────────────────────────────────
+const hardwareSpecs = ref({ gpu: 'Cargando…', vram: '—', motherboard: 'Cargando…', biosVersion: '—' })
+const startupApps = ref([])
+const loadingStartup = ref(false)
+const changingPlan = ref(false)
+
+async function fetchAdvancedTools() {
+  if (api.getGpuMotherboard) {
+    api.getGpuMotherboard().then(r => { hardwareSpecs.value = r }).catch(() => {})
+  }
+  if (api.getStartupApps && !loadingStartup.value) {
+    loadingStartup.value = true
+    try { startupApps.value = await api.getStartupApps() } finally { loadingStartup.value = false }
   }
 }
 
-const handleFlushRam = async () => {
+const powerPlan = ref({ active: null, available: [] })
+
+async function fetchPowerPlan() {
+  if (api.getPowerPlan) powerPlan.value = await api.getPowerPlan()
+}
+
+async function changePowerPlan(planKey) {
+  if (!api.setPowerPlan || powerPlan.value.active === planKey) return
+  changingPlan.value = true
+  try {
+    const res = await api.setPowerPlan(planKey)
+    toast(res.message, res.success ? 'success' : 'error')
+  } catch (e) {
+    toast(`Error inesperado: ${e.message}`, 'error')
+  } finally {
+    changingPlan.value = false
+    fetchPowerPlan()
+  }
+}
+
+// ── Permisos de administrador ────────────────────────────────────────
+const appInfo = ref({ isAdmin: null })
+
+async function requestAdmin(reason = 'Con permisos de administrador podrás ver la temperatura, detener servicios y liberar la memoria de los procesos del sistema.') {
+  if (!api.relaunchAsAdmin) return
+  const ok = await confirmAction({
+    title: '¿Reiniciar como administrador?',
+    message: `${reason} SENTIByte se cerrará y volverá a abrirse; Windows te pedirá confirmación.`,
+    confirmLabel: 'Reiniciar como admin'
+  })
+  if (!ok) return
+  const res = await api.relaunchAsAdmin()
+  if (!res.success) toast(res.message, 'warn')
+}
+
+// ── Servicios ────────────────────────────────────────────────────────
+const windowsServices = ref([])
+const loadingServices = ref(false)
+
+async function fetchServices() {
+  if (!api.getWindowsServices || loadingServices.value) return
+  loadingServices.value = true
+  try { windowsServices.value = await api.getWindowsServices() } finally { loadingServices.value = false }
+}
+
+async function stopService(svc) {
+  if (appInfo.value.isAdmin === false) {
+    return requestAdmin('Detener servicios de Windows requiere permisos de administrador.')
+  }
+  const ok = await confirmAction({
+    title: '¿Detener servicio?',
+    message: `Se detendrá "${svc.DisplayName || svc.Name}". Algunas funciones de Windows podrían dejar de funcionar hasta reiniciar el equipo.`,
+    confirmLabel: 'Detener', danger: true
+  })
+  if (!ok) return
+  const res = await api.stopWindowsService(svc.Name)
+  toast(res.message, res.success ? 'success' : 'error')
+  fetchServices()
+}
+
+// ── Acciones ─────────────────────────────────────────────────────────
+const flushing = ref(false)
+const exporting = ref(false)
+const cleaning = ref(false)
+const cleanResult = ref(null)
+
+async function handleFlushRam() {
+  if (!api.flushRam) return
   flushing.value = true
-  if (window.api && window.api.flushRam) {
-    const res = await window.api.flushRam()
-    alert(res.message)
+  try {
+    const res = await api.flushRam()
+    toast(res.message, res.success ? 'success' : 'error')
+  } finally {
+    flushing.value = false
   }
-  flushing.value = false
 }
 
-const handleExportReport = async () => {
+async function handleExportReport() {
+  if (!api.exportReport) return
   exporting.value = true
-  if (window.api && window.api.exportReport) {
-    const res = await window.api.exportReport({ software: 'SENTIByte', system: metrics.value, exportedAt: new Date().toLocaleString() })
-    if (res.success) alert(`Reporte guardado en Escritorio:\n${res.path}`)
-  }
-  exporting.value = false
-}
-
-const fetchAdvancedTools = async () => {
-  if (window.api && window.api.getGpuMotherboard) {
-    hardwareSpecs.value = await window.api.getGpuMotherboard()
-  }
-}
-
-const killProcess = async (pid) => {
-  if (window.api && window.api.killProcess) {
-    await window.api.killProcess(pid)
-    fetchMetrics()
+  try {
+    // El proceso principal reúne los datos, genera el PDF y lo abre
+    const res = await api.exportReport()
+    if (res.success) toast(`Informe guardado en:\n${res.path}`, 'success', 6000)
+    else if (res.message !== 'Exportación cancelada.') toast(res.message, 'error')
+  } catch (e) {
+    toast(`Error inesperado: ${e.message}`, 'error')
+  } finally {
+    exporting.value = false
   }
 }
 
-const runCleaner = async () => {
-  cleaning.value = true
-  if (window.api && window.api.cleanTempFiles) {
-    cleanResult.value = await window.api.cleanTempFiles()
+async function killProcess(proc) {
+  if (!api.killProcess) return
+  const ok = await confirmAction({
+    title: '¿Finalizar proceso?',
+    message: `Se cerrará "${proc.name}" (PID ${proc.pid}). Cualquier trabajo sin guardar en esa aplicación se perderá.`,
+    confirmLabel: 'Finalizar', danger: true
+  })
+  if (!ok) return
+  try {
+    const res = await api.killProcess(proc.pid)
+    toast(res.message, res.success ? 'success' : 'error')
+  } catch (e) {
+    toast(`Error inesperado: ${e.message}`, 'error')
   }
-  cleaning.value = false
   fetchMetrics()
 }
 
-onMounted(() => { fetchMetrics() })
-onUnmounted(() => { if (timer) clearTimeout(timer) })
+async function runCleaner() {
+  if (!api.cleanTempFiles) return
+  cleaning.value = true
+  try {
+    cleanResult.value = await api.cleanTempFiles()
+  } catch (e) {
+    cleanResult.value = { success: false, message: `Error inesperado: ${e.message}` }
+  } finally {
+    cleaning.value = false
+  }
+  fetchMetrics()
+}
+
+onMounted(() => {
+  fetchMetrics()
+  api.getAppInfo?.().then(info => { appInfo.value = info }).catch(() => {})
+})
+onUnmounted(() => {
+  stopped = true
+  if (timer) clearTimeout(timer)
+})
 </script>
+
+<style scoped>
+.nav-item {
+  width: 100%;
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12.5px; font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color .15s, color .15s;
+  position: relative;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--fg); }
+.nav-item.active {
+  color: var(--accent-text);
+  background: color-mix(in oklab, var(--accent) 11%, transparent);
+  font-weight: 600;
+}
+.nav-item.active::before {
+  content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--accent);
+}
+</style>

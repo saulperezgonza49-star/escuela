@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #07090e;
+  --bg-2: #0b0f17;
+  --surface: #10151f;
+  --surface-2: #161d2a;
+  --line: #1c2431;
+  --line-2: #273142;
+  --fg: #e8eef7;
+  --muted: #92a0b5;
+  --subtle: #5f6b7e;
+  --accent: #22d3ee;
+  --accent-2: #0891b2;
+  --accent-soft: #67e8f9;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --bad: #fb7185;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: color-mix(in oklab, var(--accent) 35%, transparent); color: white; }
+
+.font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Rejilla de fondo con desvanecido */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--line) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--line) 70%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 30%, transparent 75%);
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, #f1f7ff 10%, var(--accent-soft) 55%, var(--accent) 90%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Botones */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .6rem;
+  padding: .8rem 1.25rem; border-radius: 12px;
+  font-weight: 600; font-size: 15px; line-height: 1;
+  transition: transform .15s ease, background-color .15s, border-color .15s, box-shadow .2s;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  color: #03131a;
+  background: linear-gradient(180deg, var(--accent-soft), var(--accent));
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 60%, white) inset, 0 8px 30px -8px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+.btn-primary:hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 60%, white) inset, 0 10px 40px -6px color-mix(in oklab, var(--accent) 85%, transparent); }
+.btn-ghost { color: var(--fg); border: 1px solid var(--line-2); background: color-mix(in oklab, var(--surface) 60%, transparent); }
+.btn-ghost:hover { border-color: color-mix(in oklab, var(--accent) 50%, var(--line-2)); background: var(--surface); }
+
+.card {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--surface) 92%, white 0%), var(--bg-2));
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent-soft);
+}
+
+/* Aparición al hacer scroll */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* Línea de pulso animada */
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.pulse-line { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 2.4s cubic-bezier(.6,.1,.2,1) .3s forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .pulse-line { animation: none; stroke-dashoffset: 0; }
+}

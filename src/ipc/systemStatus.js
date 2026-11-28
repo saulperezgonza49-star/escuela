@@ -1,18 +1,88 @@
 const { ipcMain } = require('electron')
+const os = require('os')
+const { execFile } = require('child_process')
 const si = require('systeminformation')
+const { cached } = require('./cache')
+const { isAdmin } = require('./admin')
 
-let cachedSystemInfo = null
-let cachedDisks = null
-let cachedProcesses = null
-let lastDiskUpdate = 0
-let lastProcessUpdate = 0
+// Los datos lentos (PowerShell) se refrescan en segundo plano; ver cache.js
 
-const DISK_INTERVAL = 30_000
-const PROCESS_INTERVAL = 5_000
+// Fabricante y modelo: el registro responde al instante; si.system() tarda ~20 s
+function readBiosRegistry() {
+  return new Promise((resolve, reject) => {
+    execFile('reg', ['query', 'HKLM\\HARDWARE\\DESCRIPTION\\System\\BIOS'], { encoding: 'utf8', windowsHide: true, timeout: 5000 }, (error, stdout) => {
+      if (error) return reject(error)
+      const value = (name) => {
+        const m = stdout.match(new RegExp(`^\\s*${name}\\s+REG_SZ\\s+(.+)$`, 'm'))
+        return m ? m[1].trim() : ''
+      }
+      resolve({ manufacturer: value('SystemManufacturer'), model: value('SystemProductName') })
+    })
+  })
+}
 
+const systemInfo = cached(async () => {
+  try {
+    const info = await readBiosRegistry()
+    if (info.model) return info
+  } catch { /* se usa systeminformation */ }
+  const s = await si.system()
+  return { manufacturer: s.manufacturer || '', model: s.model || '' }
+}, Infinity)
+
+const disks = cached(async () => {
+  const fsSize = await si.fsSize()
+  return fsSize.map(d => ({
+    mount: d.mount || d.fs,
+    sizeGB: (d.size / 1024 ** 3).toFixed(1),
+    usedGB: (d.used / 1024 ** 3).toFixed(1),
+    usePercent: parseFloat(d.use).toFixed(1)
+  }))
+}, 30_000)
+
+const processes = cached(async () => {
+  const data = await si.processes()
+  const list = (data && data.list) ? data.list : []
+  const sorted = list
+    .filter(p => p.name && p.pid !== 0 && p.pid !== 4 &&
+      !['system idle process', 'system', 'idle'].includes(p.name.toLowerCase()))
+    .sort((a, b) => b.cpu - a.cpu)
+  return {
+    topProcess: sorted[0]
+      ? { name: sorted[0].name, pid: sorted[0].pid, cpu: sorted[0].cpu.toFixed(1) }
+      : null,
+    processesList: sorted.slice(0, 10).map(p => ({
+      pid: p.pid,
+      name: p.name,
+      cpu: (p.cpu || 0).toFixed(1),
+      mem: (p.mem || 0).toFixed(1)
+    }))
+  }
+}, 5_000)
+
+// En Windows la temperatura se lee de MSAcpi_ThermalZoneTemperature (WMI), que
+// solo responde con permisos de administrador. Estados:
+//   'ok'          → hay lectura
+//   'needs-admin' → sin permisos de administrador
+//   'unavailable' → con admin, pero el equipo no expone el sensor
+//   'pending'     → todavía no se ha leído
+// Si no hay lectura se deja de consultar para no lanzar PowerShell cada 2 s.
+let tempStatus = 'pending'
+const cpuTemp = cached(async () => {
+  if (tempStatus === 'needs-admin' || tempStatus === 'unavailable') return null
+  const t = await si.cpuTemperature()
+  const value = t.main > 0 ? t.main : (t.max > 0 ? t.max : null)
+  if (value) { tempStatus = 'ok'; return value }
+  if (tempStatus === 'ok') return null // lectura puntual fallida: seguir intentando
+  tempStatus = (await isAdmin()) ? 'unavailable' : 'needs-admin'
+  return null
+}, 15_000)
+
+// Arrancar las lecturas lentas en cuanto carga el módulo
 si.currentLoad().catch(() => {})
+systemInfo.refresh(); disks.refresh(); processes.refresh(); cpuTemp.refresh()
 
-function calculateHealthScore(cpuUsage, ramPercent, disks) {
+function calculateHealthScore(cpuUsage, ramPercent, diskList) {
   let score = 100
   if (cpuUsage > 85) score -= 25
   else if (cpuUsage > 70) score -= 10
@@ -20,7 +90,7 @@ function calculateHealthScore(cpuUsage, ramPercent, disks) {
   if (ramPercent > 90) score -= 25
   else if (ramPercent > 80) score -= 15
 
-  disks.forEach(disk => {
+  diskList.forEach(disk => {
     if (disk.usePercent > 90) score -= 20
     else if (disk.usePercent > 80) score -= 10
   })
@@ -28,92 +98,62 @@ function calculateHealthScore(cpuUsage, ramPercent, disks) {
   return Math.max(0, Math.min(100, Math.round(score)))
 }
 
-ipcMain.handle('get-system-status', async () => {
+// Para el reporte: espera a que los datos lentos estén disponibles al menos una vez
+async function ensureReady() {
+  const pending = []
+  if (systemInfo.get() === null) pending.push(systemInfo.refresh())
+  if (disks.get() === null) pending.push(disks.refresh())
+  if (processes.get() === null) pending.push(processes.refresh())
+  await Promise.all(pending)
+}
+
+// Historial de CPU (una muestra por lectura, cada ~2 s) para promediar el último minuto
+const cpuSamples = []
+
+// Promedio de las muestras de los últimos `ms` milisegundos (null si hay pocas)
+function getCpuAverage(ms = 60_000, until = Date.now()) {
+  const recent = cpuSamples.filter(s => s.t <= until && until - s.t <= ms)
+  if (recent.length < 3) return null
+  return parseFloat((recent.reduce((a, s) => a + s.v, 0) / recent.length).toFixed(1))
+}
+
+async function getSystemStatus() {
+  // currentLoad es rápido tras la primera llamada; la RAM se lee del propio SO
+  let cpuUsage = 0
   try {
-    const now = Date.now()
-
-    const cpuLoadPromise = si.currentLoad()
-    const memPromise = si.mem()
-    const cpuTempPromise = si.cpuTemperature()
-
-    if (!cachedSystemInfo) {
-      cachedSystemInfo = await si.system()
-    }
-
-    if (!cachedDisks || now - lastDiskUpdate > DISK_INTERVAL) {
-      const fsSize = await si.fsSize()
-      cachedDisks = fsSize.map(d => ({
-        mount: d.mount || d.fs,
-        sizeGB: (d.size / 1024 / 1024 / 1024).toFixed(1),
-        usedGB: (d.used / 1024 / 1024 / 1024).toFixed(1),
-        usePercent: parseFloat(d.use).toFixed(1)
-      }))
-      lastDiskUpdate = now
-    }
-
-    if (!cachedProcesses || now - lastProcessUpdate > PROCESS_INTERVAL) {
-      const processes = await si.processes()
-      const list = (processes && processes.list) ? processes.list : []
-      const valid = list.filter(p =>
-        p.name &&
-        p.name.toLowerCase() !== 'system idle process' &&
-        p.name.toLowerCase() !== 'system' &&
-        p.pid !== 0 &&
-        p.pid !== 4
-      )
-      const sorted = [...valid].sort((a, b) => b.cpu - a.cpu)
-      cachedProcesses = {
-        topProcess: sorted[0]
-          ? { name: sorted[0].name, pid: sorted[0].pid, cpu: sorted[0].cpu.toFixed(1) }
-          : null,
-        processesList: sorted.slice(0, 10).map(p => ({
-          pid: p.pid || 0,
-          name: p.name || 'Proceso',
-          cpu: p.cpu ? p.cpu.toFixed(1) : '0.0',
-          mem: p.mem ? p.mem.toFixed(1) : '0.0'
-        }))
-      }
-      lastProcessUpdate = now
-    }
-
-    const [cpuLoad, mem, cpuTemp] = await Promise.all([
-      cpuLoadPromise,
-      memPromise,
-      cpuTempPromise
-    ])
-
-    const cpuUsage = parseFloat(cpuLoad.currentLoad.toFixed(1))
-    const ramPercent = parseFloat(((mem.active / mem.total) * 100).toFixed(1))
-    const healthScore = calculateHealthScore(cpuUsage, ramPercent, cachedDisks)
-
-    return {
-      healthScore,
-      manufacturer: cachedSystemInfo.manufacturer || 'Fabricante',
-      model: cachedSystemInfo.model || 'Equipo Windows',
-      cpuUsage,
-      cpuTemp: cpuTemp.main ? cpuTemp.main.toFixed(1) : '--',
-      ramTotal: (mem.total / 1024 / 1024 / 1024).toFixed(1),
-      ramUsed: (mem.active / 1024 / 1024 / 1024).toFixed(1),
-      ramPercent,
-      disks: cachedDisks,
-      topProcess: cachedProcesses.topProcess,
-      processesList: cachedProcesses.processesList
-    }
-
+    cpuUsage = parseFloat((await si.currentLoad()).currentLoad.toFixed(1))
+    cpuSamples.push({ t: Date.now(), v: cpuUsage })
+    if (cpuSamples.length > 60) cpuSamples.shift()
   } catch (error) {
-    console.error('Error leyendo métricas:', error)
-    return {
-      healthScore: 100,
-      manufacturer: 'PC',
-      model: 'Windows',
-      cpuUsage: 0,
-      cpuTemp: '--',
-      ramTotal: 0,
-      ramUsed: 0,
-      ramPercent: 0,
-      disks: [],
-      topProcess: null,
-      processesList: []
-    }
+    console.error('[systemStatus] currentLoad:', error.message)
   }
-})
+
+  const total = os.totalmem()
+  const used = total - os.freemem()
+  const ramPercent = parseFloat(((used / total) * 100).toFixed(1))
+
+  const info = systemInfo.get()
+  const diskList = disks.get()
+  const procs = processes.get()
+  const temp = cpuTemp.get()
+
+  return {
+    ready: diskList !== null && procs !== null,
+    healthScore: calculateHealthScore(cpuUsage, ramPercent, diskList || []),
+    manufacturer: info ? info.manufacturer : '',
+    model: info ? info.model : '',
+    cpuUsage,
+    cpuTemp: temp ? temp.toFixed(1) : '--',
+    cpuTempStatus: tempStatus,
+    ramTotal: (total / 1024 ** 3).toFixed(1),
+    ramUsed: (used / 1024 ** 3).toFixed(1),
+    ramPercent,
+    disks: diskList || [],
+    topProcess: procs ? procs.topProcess : null,
+    processesList: procs ? procs.processesList : []
+  }
+}
+
+ipcMain.handle('get-system-status', getSystemStatus)
+
+module.exports = { getSystemStatus, ensureReady, getCpuAverage, calculateHealthScore }

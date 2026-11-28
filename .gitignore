@@ -16,3 +16,12 @@ pnpm-debug.log*
 # Archivos del sistema operativo
 .DS_Store
 Thumbs.db
+# Instaladores generados por electron-builder
+release/
+
+# Web (Astro)
+web/dist/
+web/.astro/
+
+# Resultados de la autoprueba
+selftest-output/

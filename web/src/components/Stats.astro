@@ -1,0 +1,18 @@
+---
+const stats = [
+  { value: '6', label: 'módulos de diagnóstico y optimización' },
+  { value: '2 s', label: 'entre cada lectura del sistema' },
+  { value: '0', label: 'datos enviados a internet' },
+  { value: '100 %', label: 'gratis, sin anuncios ni registro' }
+]
+---
+<section class="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
+  <dl class="reveal grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
+    {stats.map(s => (
+      <div class="bg-bg-2 px-6 py-7">
+        <dt class="num text-[34px] font-semibold text-fg">{s.value}</dt>
+        <dd class="mt-1 text-[13.5px] text-muted leading-snug">{s.label}</dd>
+      </div>
+    ))}
+  </dl>
+</section>

@@ -1,1 +1,156 @@
 @import "tailwindcss";
+
+/* La variante dark: depende de la clase .dark en <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --bg:        #f3f5f9;
+  --surface:   #ffffff;
+  --surface-2: #f6f8fb;
+  --line:      #e3e8ef;
+  --fg:        #0f1623;
+  --muted:     #5a6678;
+  --subtle:    #8a95a6;
+  --ok:   #059669;
+  --warn: #d97706;
+  --bad:  #e11d48;
+  --accent-text: var(--accent-text-l);
+  --shadow: 0 1px 2px rgb(15 22 35 / 0.04), 0 4px 16px rgb(15 22 35 / 0.04);
+  color-scheme: light;
+}
+
+.dark {
+  --bg:        #090c12;
+  --surface:   #10151f;
+  --surface-2: #161d2a;
+  --line:      #1f2837;
+  --fg:        #e6edf6;
+  --muted:     #8391a7;
+  --subtle:    #5b6779;
+  --ok:   #34d399;
+  --warn: #fbbf24;
+  --bad:  #fb7185;
+  --accent-text: var(--accent-text-d);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.02) inset;
+  color-scheme: dark;
+}
+
+/* Colores de acento: base, texto en claro, texto en oscuro */
+[data-accent="cyan"]    { --accent: #06b6d4; --accent-text-l: #0e7490; --accent-text-d: #67e8f9; }
+[data-accent="emerald"] { --accent: #10b981; --accent-text-l: #047857; --accent-text-d: #6ee7b7; }
+[data-accent="indigo"]  { --accent: #6366f1; --accent-text-l: #4338ca; --accent-text-d: #a5b4fc; }
+[data-accent="violet"]  { --accent: #8b5cf6; --accent-text-l: #6d28d9; --accent-text-d: #c4b5fd; }
+
+@theme inline {
+  --font-sans: "Inter Variable", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+
+  --color-bg:        var(--bg);
+  --color-surface:   var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line:      var(--line);
+  --color-fg:        var(--fg);
+  --color-muted:     var(--muted);
+  --color-subtle:    var(--subtle);
+  --color-accent:    var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-ok:   var(--ok);
+  --color-warn: var(--warn);
+  --color-bad:  var(--bad);
+}
+
+/* ── Base ───────────────────────────────────────────────────────────── */
+html, body, #app { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  user-select: none;
+}
+
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.drag    { -webkit-app-region: drag; }
+.no-drag { -webkit-app-region: no-drag; }
+
+/* Tarjeta base */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* Botones */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  font-size: 12px; font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  transition: background-color .15s, border-color .15s, color .15s, opacity .15s;
+}
+.btn:hover:not(:disabled) { background: var(--surface-2); border-color: color-mix(in oklab, var(--accent) 35%, var(--line)); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn-primary {
+  background: var(--accent); border-color: transparent; color: #04121a;
+}
+.btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--accent) 85%, white); border-color: transparent; }
+.btn-danger {
+  color: var(--bad);
+  background: color-mix(in oklab, var(--bad) 8%, transparent);
+  border-color: color-mix(in oklab, var(--bad) 25%, transparent);
+}
+.btn-danger:hover:not(:disabled) { background: var(--bad); color: white; border-color: transparent; }
+.btn-sm { padding: 0.3rem 0.65rem; font-size: 11px; border-radius: 8px; }
+
+/* Tablas */
+.table { width: 100%; text-align: left; font-size: 12px; border-collapse: collapse; }
+.table th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--surface);
+  color: var(--subtle); font-weight: 600; font-size: 10.5px;
+  text-transform: uppercase; letter-spacing: .06em;
+  padding: 10px 14px; border-bottom: 1px solid var(--line);
+}
+.table td { padding: 10px 14px; border-bottom: 1px solid color-mix(in oklab, var(--line) 60%, transparent); }
+.table tbody tr { transition: background-color .12s; }
+.table tbody tr:hover { background: var(--surface-2); }
+.table tbody tr:last-child td { border-bottom: 0; }
+
+/* Etiquetas pequeñas */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600;
+  border: 1px solid var(--line); color: var(--muted);
+}
+
+/* Barra de progreso */
+.bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: inherit; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+
+/* Scroll discreto */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; border: 3px solid var(--bg); }
+::-webkit-scrollbar-track { background: transparent; }
+
+input, textarea { user-select: text; }
+
+/* Transición entre pestañas */
+.view-enter-active, .view-leave-active { transition: opacity .18s ease, transform .18s ease; }
+.view-enter-from { opacity: 0; transform: translateY(6px); }
+.view-leave-to   { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
